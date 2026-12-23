@@ -1,0 +1,45 @@
+name: New Decision Record
+description: Propose a decision (architecture, operations, security, ...).
+title: "DR: "
+labels: ["type:decision", "status:intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issue number becomes the DR ID (e.g. issue #43 -> DR-0043). Create one issue per decision.
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owning team
+      options:
+        - container-platform
+        - devex
+        - site-reliability-engineering-sre
+        - cross-team
+    validations:
+      required: true
+  - type: checkboxes
+    id: teams
+    attributes:
+      label: Affected teams
+      options:
+        - label: container-platform
+        - label: devex
+        - label: site-reliability-engineering-sre
+  - type: input
+    id: related
+    attributes:
+      label: Related records
+      description: Optional. Originating RFC or superseded DR, e.g. RFC-0042, DR-0012.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What forces this decision now?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed decision
+      description: Optional initial proposal.

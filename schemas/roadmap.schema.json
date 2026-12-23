@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jysk-dev/platform-arc/schemas/roadmap.schema.json",
+  "title": "Annual roadmap front matter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["year", "status", "last_reviewed"],
+  "properties": {
+    "year": { "type": "integer", "minimum": 2000, "maximum": 2999 },
+    "status": { "enum": ["active", "archived"] },
+    "last_reviewed": {
+      "oneOf": [
+        { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        { "type": "null" }
+      ]
+    }
+  }
+}

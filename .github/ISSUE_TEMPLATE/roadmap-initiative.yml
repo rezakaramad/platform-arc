@@ -1,0 +1,51 @@
+name: Roadmap initiative
+description: Propose an initiative for the annual ROADMAP.md.
+title: "Roadmap: "
+labels: ["type:roadmap", "status:intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Roadmap proposals update the existing ROADMAP.md; they do not create a numbered record.
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owning team
+      options:
+        - container-platform
+        - devex
+        - site-reliability-engineering-sre
+        - cross-team
+    validations:
+      required: true
+  - type: checkboxes
+    id: teams
+    attributes:
+      label: Affected teams
+      options:
+        - label: container-platform
+        - label: devex
+        - label: site-reliability-engineering-sre
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizon
+      options:
+        - Q1
+        - Q2
+        - Q3
+        - Q4
+        - Later
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and expected outcome
+    validations:
+      required: true
+  - type: input
+    id: related
+    attributes:
+      label: Related records
+      description: Optional, e.g. RFC-0042, DR-0043.

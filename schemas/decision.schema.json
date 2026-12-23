@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jysk-dev/platform-arc/schemas/decision.schema.json",
+  "title": "Decision Record front matter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "status", "created", "owner", "teams", "tags", "source_issue", "related", "supersedes", "superseded_by"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^DR-[0-9]{4,}$" },
+    "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+    "status": { "enum": ["proposed", "accepted", "rejected", "superseded", "deprecated"] },
+    "created": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "owner": { "enum": ["container-platform", "devex", "site-reliability-engineering-sre", "cross-team"] },
+    "teams": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["container-platform", "devex", "site-reliability-engineering-sre"] }
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
+    },
+    "source_issue": { "type": "integer", "minimum": 1 },
+    "related": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(AP|RFC|DR)-[0-9]{4,}$" }
+    },
+    "supersedes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^DR-[0-9]{4,}$" }
+    },
+    "superseded_by": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^DR-[0-9]{4,}$" }
+    }
+  }
+}
