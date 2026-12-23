@@ -146,16 +146,16 @@ Trigger on an authorized maintainer applying a `create-record` label to an intak
 
 Implementation steps:
 
-- [ ] Fetch the issue and validate the requester/trigger authorization and artifact type.
-- [ ] Check out the latest `main` and load the matching trusted template.
-- [ ] Derive the ID from the issue number; sanitize the title into a bounded filename slug.
-- [ ] Check whether a record or open PR already exists for this issue; return its link on reruns.
-- [ ] Create a dedicated branch, e.g. `rfc/0042-unified-secrets-management`.
-- [ ] Generate Markdown and metadata using `create_record.py`; leave missing information explicit.
-- [ ] Generate updated directory indexes in the same branch.
-- [ ] Validate the result, commit, push and open a draft PR targeting `main`.
-- [ ] Link the issue and PR, apply labels and notify relevant reviewers when ready for review.
-- [ ] Remove the trigger label after success; report failures without closing the issue.
+- [x] Fetch the issue and validate the requester/trigger authorization and artifact type.
+- [x] Check out the latest `main` and load the matching trusted template.
+- [x] Derive the ID from the issue number; sanitize the title into a bounded filename slug.
+- [x] Check whether a record or open PR already exists for this issue; return its link on reruns.
+- [x] Create a dedicated branch, e.g. `rfc/0042-unified-secrets-management`.
+- [x] Generate Markdown and metadata using `create_record.py`; leave missing information explicit.
+- [x] Generate updated directory indexes in the same branch.
+- [x] Validate the result, commit, push and open a draft PR targeting `main`.
+- [x] Link the issue and PR, apply labels and notify relevant reviewers when ready for review.
+- [x] Remove the trigger label after success; report failures without closing the issue.
 
 Use a concurrency group keyed by issue number and avoid cancelling active write operations. Recheck uniqueness in PR CI against the latest base. Use merge queue or require up-to-date branches to prevent conflicting index changes.
 

@@ -34,18 +34,21 @@ Platform ARC holds the principles, RFCs, decisions and annual roadmap of the pla
 ## How to contribute
 
 1. Open an issue with the matching form (New RFC, New Decision Record, New Principle, Roadmap initiative).
-2. Create a branch from `main`, e.g. `rfc/0042-unified-secrets-management`.
-3. Copy the template, replace the `{{...}}` placeholders and leave unknowns explicit.
-4. Validate locally:
+2. A maintainer applies the `create-record` label (or runs the **Create record** workflow with the issue number). Automation creates a branch such as `rfc/0042-unified-secrets-management`, fills the template from the issue, updates the indexes and opens a **draft** PR. Reruns return the existing PR instead of creating a duplicate.
+3. Complete the record on that branch, then click **Ready for review**. This runs the required checks and requests reviewers; draft PRs opened by automation do not run checks until then.
 
-   ```sh
-   pip install -r requirements.txt
-   python -m pytest -q tests
-   python scripts/validate_records.py --base-ref origin/main
-   ```
+To create a record manually instead, branch from `main`, copy the template, replace the `{{...}}` placeholders, run `python scripts/generate_indexes.py`, and validate locally:
 
-5. Open a PR using `Refs #<issue>` (not `Closes`). Keep the issue open while the proposal is active; close it when the record reaches its terminal state.
-6. Roadmap proposals edit `ROADMAP.md` directly; they do not create a numbered record.
+```sh
+pip install -r requirements.txt
+python -m pytest -q tests
+python scripts/validate_records.py --base-ref origin/main
+```
+
+In both cases:
+
+- PRs use `Refs #<issue>` (not `Closes`). Keep the issue open while the proposal is active; close it when the record reaches its terminal state.
+- Roadmap proposals edit `ROADMAP.md` directly; they do not create a numbered record.
 
 ## Approval rules
 
@@ -65,3 +68,4 @@ CODEOWNERS requests reviews from all three teams but does not by itself enforce 
 | Type | `type:rfc`, `type:decision`, `type:principle`, `type:roadmap` |
 | Team | `team:container-platform`, `team:devex`, `team:site-reliability-engineering-sre`, `team:cross-team` |
 | Status | `status:intake`, `status:draft`, `status:in-review`, `status:resolved` |
+| Automation | `create-record` (maintainers only; removed automatically after the run) |

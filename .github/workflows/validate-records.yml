@@ -1,7 +1,9 @@
 name: Validate records
 
 on:
+  # ready_for_review: draft PRs opened by GITHUB_TOKEN do not trigger workflows; a human marking them ready does.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
   push:
     branches: [main]
@@ -31,6 +33,9 @@ jobs:
 
       - name: Unit tests
         run: python -m pytest -q tests
+
+      - name: Indexes up to date
+        run: python scripts/generate_indexes.py --check
 
       - name: Validate records
         env:
