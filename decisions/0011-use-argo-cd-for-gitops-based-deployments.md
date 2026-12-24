@@ -35,7 +35,6 @@ We use Argo CD as the standard GitOps controller for deploying workloads to all 
 
 ## Alternatives considered
 
-
 - **Flux:** also CNCF GitOps; lighter weight, but no built-in UI, which teams asked for.
 - **Keep CI-driven deploys:** no migration cost, but drift and manual rollbacks remain.
 - **Vendor CD platform:** richer features, but adds licensing cost and lock-in.
