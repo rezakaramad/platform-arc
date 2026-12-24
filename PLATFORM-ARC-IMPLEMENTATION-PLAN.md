@@ -13,7 +13,7 @@
 - Use GitHub Issues for intake and ongoing discussion, and pull requests for document changes. Labels and generated directory indexes provide tracking; GitHub Projects is not used.
 - Protect `main`; automation creates short-lived branches and draft PRs, never commits directly to `main`.
 - Use originating issue numbers as record identifiers, padded to at least four digits. Each new record gets its own intake issue; gaps are intentional.
-- Merging a document is not equivalent to accepting its proposal. Human stakeholders explicitly approve decisions.
+- Merging the record PR is the decision: before merging, a human sets `status` to `accepted` or `rejected` and documents the approval in the record. No separate status-change PR.
 - AI drafts and reviews; deterministic scripts validate; humans decide.
 
 ## 2. Target repository structure
@@ -122,11 +122,11 @@ flowchart TD
     D --> E[Open draft PR]
     E --> F[Validate and optionally request AI review]
     F --> G[Human review]
-    G --> H[Merge document into main]
-    H --> J[Explicit approval via status-change PR]
+    G --> H[Set status accepted/rejected and fill Approval in the same PR]
+    H --> J[Merge: record decided, issue closed]
 ```
 
-Keep the intake issue open while the proposal is active. Use non-closing links in the initial PR. Close it when the record reaches its agreed terminal state. Roadmap proposals update the existing ROADMAP.md rather than creating a numbered record.
+The initial PR uses `Closes #<issue>`, so merging the decided record closes the intake issue. A record merged as `proposed` (decision deliberately left open) uses `Refs` instead and gets its final status in a later PR. Roadmap proposals update the existing ROADMAP.md rather than creating a numbered record.
 
 ## 5. Phase 1 — Foundation (MVP)
 

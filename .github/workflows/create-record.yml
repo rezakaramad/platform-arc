@@ -101,7 +101,7 @@ jobs:
             head="$branch"
           fi
 
-          body=$(printf 'Refs #%s\n\nDrafted from the intake issue. Complete the record, then click **Ready for review** to run required checks and request reviewers.\n' "$ISSUE")
+          body=$(printf 'Closes #%s\n\nDrafted from the intake issue.\n\n1. Complete the record, then click **Ready for review**.\n2. When reviewers agree, set `status: accepted` (or `rejected`), fill in `## Approval`, and run `python scripts/generate_indexes.py`.\n3. Merge. This closes the issue.\n' "$ISSUE")
           url=$(gh pr create --draft --base "$DEFAULT_BRANCH" --head "$head" --title "$id: $title" --body "$body")
           gh issue comment "$ISSUE" --body "Draft PR for $id: $url"
 

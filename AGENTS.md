@@ -5,7 +5,7 @@ This repository holds the architecture principles (AP), Decision Records (DR) an
 ## Governance rules (non-negotiable)
 
 - AI drafts and reviews; scripts validate; **humans decide**.
-- Never set a status beyond `proposed` and never fill in `## Approval`. Status changes are made by humans in a status-change PR.
+- Never set a status beyond `proposed` and never fill in `## Approval`. Humans set the final status and Approval in the PR before merging.
 - Never invent approvals, evidence, metrics, dates, people or record IDs. Write `Unknown` or add an open question instead.
 - Only reference records that exist in `principles/` or `decisions/`. Cite them by ID and link, e.g. `[DR-0043](decisions/0043-secrets-integration.md)`.
 - Do not edit the Context/Decision/Alternatives/Consequences (DR) or Statement/Rationale/Implications (AP) of accepted, superseded or deprecated records. Propose a new superseding DR instead.
