@@ -5,5 +5,7 @@ Decision Records (DRs) for architecture, operations, security and other categori
 Accepted decisions are not rewritten; material changes require a new DR that `supersedes` the old one.
 
 <!-- BEGIN GENERATED INDEX -->
-_No decisions yet._
+| ID | Title | Status | Owner | Created |
+| --- | --- | --- | --- | --- |
+| [DR-0011](0011-use-argo-cd-for-gitops-based-deployments.md) | Use Argo CD for GitOps-based deployments | proposed | container-platform | 2026-12-24 |
 <!-- END GENERATED INDEX -->
