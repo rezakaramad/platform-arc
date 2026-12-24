@@ -28,55 +28,34 @@ last_reviewed: null
 """
 
 
-def rfc(number=42, status="idea", related="[]", resolution="_Pending._", **overrides):
-    meta = {
-        "id": f"RFC-{number:04d}",
-        "source_issue": number,
-        "owner": "container-platform",
-        "teams": "[container-platform, devex]",
-    }
+def dr(
+    number=43,
+    status="proposed",
+    related="[]",
+    supersedes="[]",
+    superseded_by="[]",
+    approval="_Pending._",
+    decision="We use X.",
+    extra="",
+    **overrides,
+):
+    meta = {"id": f"DR-{number:04d}", "source_issue": number, "owner": "devex", "teams": "[devex]"}
     meta.update(overrides)
     return f"""---
 id: {meta['id']}
-title: Unified secrets management
-status: {status}
-created: 2027-01-05
-owner: {meta['owner']}
-teams: {meta['teams']}
-tags: [security]
-source_issue: {meta['source_issue']}
-related: {related}
----
-
-# {meta['id']}: Unified secrets management
-
-## Summary
-## Motivation
-## Proposal
-## Alternatives considered
-## Impact on teams
-## Risks and mitigations
-## Open questions
-## Resolution
-
-{resolution}
-"""
-
-
-def dr(number=43, status="proposed", supersedes="[]", superseded_by="[]", approval="_Pending._", decision="We use X."):
-    return f"""---
-id: DR-{number:04d}
 title: Secrets integration
 status: {status}
 created: 2027-01-06
-owner: devex
-teams: [devex]
+owner: {meta['owner']}
+teams: {meta['teams']}
 tags: [architecture]
-source_issue: {number}
-related: []
+source_issue: {meta['source_issue']}
+related: {related}
 supersedes: {supersedes}
 superseded_by: {superseded_by}
----
+{extra}---
+
+# {meta['id']}: Secrets integration
 
 ## Context
 ## Decision
@@ -85,6 +64,30 @@ superseded_by: {superseded_by}
 
 ## Alternatives considered
 ## Consequences
+## Approval
+
+{approval}
+"""
+
+
+def ap(number=41, status="proposed", approval="_Pending._"):
+    return f"""---
+id: AP-{number:04d}
+title: Self-service first
+status: {status}
+created: 2027-01-05
+owner: cross-team
+teams: [container-platform, devex, site-reliability-engineering-sre]
+tags: []
+source_issue: {number}
+related: []
+supersedes: []
+superseded_by: []
+---
+
+## Statement
+## Rationale
+## Implications
 ## Approval
 
 {approval}
@@ -100,26 +103,30 @@ def assert_error(errors, fragment):
 
 
 def test_valid_repository():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-unified-secrets.md": rfc(), "decisions/0043-secrets.md": dr()}
+    files = {
+        "ROADMAP.md": ROADMAP,
+        "principles/0041-self-service.md": ap(),
+        "decisions/0043-secrets.md": dr(related="[AP-0041]"),
+    }
     assert run(files) == []
 
 
 def test_readme_and_templates_are_ignored():
     files = {
         "ROADMAP.md": ROADMAP,
-        "rfcs/README.md": "# RFCs",
-        "templates/rfc-template.md": "id: RFC-{{number}}",
+        "decisions/README.md": "# Decision Records",
+        "templates/decision-template.md": "id: DR-{{number}}",
     }
     assert run(files) == []
 
 
 def test_missing_front_matter():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": "# no front matter"}
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": "# no front matter"}
     assert_error(run(files), "missing or malformed YAML front matter")
 
 
 def test_bad_filename():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/unified-secrets.md": rfc()}
+    files = {"ROADMAP.md": ROADMAP, "decisions/secrets.md": dr()}
     assert_error(run(files), "filename must match")
 
 
@@ -132,54 +139,71 @@ def test_bad_filename():
     ],
 )
 def test_schema_violations(overrides, fragment):
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(**overrides)}
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**overrides)}
     assert_error(run(files), fragment)
 
 
 def test_invalid_status():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status="approved")}
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status="approved")}
     assert_error(run(files), "status")
 
 
 def test_id_must_match_path():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(id="RFC-0099")}
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(id="DR-0099")}
     assert_error(run(files), "does not match path")
 
 
 def test_source_issue_must_match_number():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(source_issue=7)}
-    assert_error(run(files), "source_issue 7 must equal record number 42")
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(source_issue=7)}
+    assert_error(run(files), "source_issue 7 must equal record number 43")
 
 
 def test_missing_section():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc().replace("## Proposal\n", "")}
-    assert_error(run(files), "missing required section '## Proposal'")
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr().replace("## Consequences\n", "")}
+    assert_error(run(files), "missing required section '## Consequences'")
 
 
 def test_duplicate_numbers_across_types():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(), "decisions/0042-y.md": dr(number=42)}
-    assert_error(run(files), "duplicate record number / source issue 42")
+    files = {"ROADMAP.md": ROADMAP, "principles/0043-x.md": ap(43), "decisions/0043-y.md": dr()}
+    assert_error(run(files), "duplicate record number / source issue 43")
 
 
 def test_unknown_reference():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(related="[DR-0099]")}
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(related="[DR-0099]")}
     assert_error(run(files), "references unknown record DR-0099")
 
 
 def test_self_reference():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(related="[RFC-0042]")}
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(related="[DR-0043]")}
     assert_error(run(files), "must not reference itself")
 
 
-def test_resolved_status_requires_resolution():
-    files = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status="accepted")}
-    assert_error(run(files), "requires a completed '## Resolution'")
+def test_rfc_references_are_rejected():
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(related="[RFC-0042]")}
+    assert_error(run(files), "related.0")
 
 
-def test_resolved_status_with_resolution_passes():
+def test_source_discussion_accepted():
+    source = "source_discussion: https://github.com/rezakaramad/platform-arc/discussions/3\n"
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(extra=source)}
+    assert run(files) == []
+
+
+def test_source_discussion_must_be_a_discussion_url():
+    source = "source_discussion: https://github.com/rezakaramad/platform-arc/issues/3\n"
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(extra=source)}
+    assert_error(run(files), "source_discussion")
+
+
+def test_resolved_status_requires_approval():
+    files = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status="accepted")}
+    assert_error(run(files), "requires a completed '## Approval'")
+
+
+def test_resolved_status_with_approval_passes():
     files = {
         "ROADMAP.md": ROADMAP,
-        "rfcs/0042-x.md": rfc(status="accepted", resolution="Accepted by @a (devex) on 2027-02-01, see #42."),
+        "decisions/0043-x.md": dr(status="accepted", approval="Accepted by @a (devex) on 2027-02-01, see #43."),
     }
     assert run(files) == []
 
@@ -233,21 +257,21 @@ def test_current_roadmap_year_already_archived():
 
 def test_new_record_must_start_in_initial_status():
     base = {"ROADMAP.md": ROADMAP}
-    head = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status="draft")}
-    assert_error(run(head, base), "must start as 'idea'")
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status="accepted", approval="Approved.")}
+    assert_error(run(head, base), "must start as 'proposed'")
 
 
-@pytest.mark.parametrize("old, new", [("idea", "draft"), ("draft", "in-review"), ("in-review", "deferred"), ("deferred", "draft")])
-def test_allowed_rfc_transitions(old, new):
-    base = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status=old, resolution="Done.")}
-    head = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status=new, resolution="Done.")}
+@pytest.mark.parametrize("old, new", [("proposed", "accepted"), ("proposed", "rejected"), ("accepted", "deprecated")])
+def test_allowed_transitions(old, new):
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status=old, approval="Done.")}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status=new, approval="Done.")}
     assert run(head, base) == []
 
 
-@pytest.mark.parametrize("old, new", [("idea", "accepted"), ("rejected", "draft"), ("in-review", "idea")])
-def test_disallowed_rfc_transitions(old, new):
-    base = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status=old, resolution="Done.")}
-    head = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc(status=new, resolution="Done.")}
+@pytest.mark.parametrize("old, new", [("rejected", "accepted"), ("deprecated", "accepted"), ("rejected", "proposed")])
+def test_disallowed_transitions(old, new):
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status=old, approval="Done.")}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status=new, approval="Done.")}
     assert_error(run(head, base), f"'{old}' -> '{new}' is not allowed")
 
 
@@ -258,14 +282,14 @@ def test_decision_cannot_be_reopened():
 
 
 def test_record_deletion_rejected():
-    base = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc()}
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr()}
     assert_error(run({"ROADMAP.md": ROADMAP}, base), "was removed or renamed")
 
 
 def test_record_move_rejected():
-    base = {"ROADMAP.md": ROADMAP, "rfcs/0042-x.md": rfc()}
-    head = {"ROADMAP.md": ROADMAP, "rfcs/0042-renamed.md": rfc()}
-    assert_error(run(head, base), "moved from rfcs/0042-x.md")
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr()}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-renamed.md": dr()}
+    assert_error(run(head, base), "moved from decisions/0043-x.md")
 
 
 def test_archived_roadmap_immutable():

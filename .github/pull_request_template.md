@@ -6,7 +6,7 @@ Refs #<!-- intake issue; use "Refs", not "Closes", until the record reaches its 
 
 ## Type
 
-- [ ] New record (RFC / DR / principle)
+- [ ] New record (decision / principle)
 - [ ] Status change (link the human decision below)
 - [ ] Content update / correction
 - [ ] Roadmap update

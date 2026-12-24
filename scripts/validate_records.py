@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Platform ARC records: principles, RFCs, decisions and roadmaps."""
+"""Validate Platform ARC records: principles, decisions and roadmaps."""
 from __future__ import annotations
 
 import argparse
@@ -19,22 +19,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # directory -> (ID prefix, schema name)
 KINDS = {
     "principles": ("AP", "principle"),
-    "rfcs": ("RFC", "rfc"),
     "decisions": ("DR", "decision"),
 }
 
 REQUIRED_SECTIONS = {
     "AP": ["Statement", "Rationale", "Implications", "Approval"],
-    "RFC": [
-        "Summary",
-        "Motivation",
-        "Proposal",
-        "Alternatives considered",
-        "Impact on teams",
-        "Risks and mitigations",
-        "Open questions",
-        "Resolution",
-    ],
     "DR": ["Context", "Decision", "Alternatives considered", "Consequences", "Approval"],
 }
 ROADMAP_SECTIONS = [
@@ -47,24 +36,14 @@ ROADMAP_SECTIONS = [
     "Annual review",
 ]
 
-INITIAL_STATUS = {"AP": "proposed", "RFC": "idea", "DR": "proposed"}
+INITIAL_STATUS = {"AP": "proposed", "DR": "proposed"}
 _DECISION_FLOW = {"proposed": {"accepted", "rejected"}, "accepted": {"superseded", "deprecated"}}
-TRANSITIONS = {
-    "RFC": {
-        "idea": {"draft"},
-        "draft": {"in-review"},
-        "in-review": {"accepted", "rejected", "deferred"},
-        "deferred": {"draft"},
-    },
-    "DR": _DECISION_FLOW,
-    "AP": _DECISION_FLOW,
-}
+TRANSITIONS = {"DR": _DECISION_FLOW, "AP": _DECISION_FLOW}
 RESOLVED_STATUSES = {
-    "RFC": {"accepted", "rejected", "deferred"},
     "DR": {"accepted", "rejected", "superseded", "deprecated"},
     "AP": {"accepted", "rejected", "superseded", "deprecated"},
 }
-RESOLUTION_SECTION = {"RFC": "Resolution", "DR": "Approval", "AP": "Approval"}
+RESOLUTION_SECTION = {"DR": "Approval", "AP": "Approval"}
 PENDING = "_Pending._"
 
 PROTECTED_STATUSES = {"accepted", "superseded", "deprecated"}

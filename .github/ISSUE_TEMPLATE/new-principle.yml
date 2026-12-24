@@ -26,6 +26,12 @@ body:
         - label: container-platform
         - label: devex
         - label: site-reliability-engineering-sre
+  - type: input
+    id: source
+    attributes:
+      label: Source proposal
+      description: Optional. Link to the accepted Platform Enhancement Proposal discussion.
+      placeholder: https://github.com/<owner>/<repo>/discussions/3
   - type: textarea
     id: context
     attributes:

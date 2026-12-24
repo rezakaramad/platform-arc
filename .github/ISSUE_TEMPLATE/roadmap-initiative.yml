@@ -48,4 +48,4 @@ body:
     id: related
     attributes:
       label: Related records
-      description: Optional, e.g. RFC-0042, DR-0043.
+      description: Optional, e.g. DR-0043, AP-0041, or a proposal discussion link.

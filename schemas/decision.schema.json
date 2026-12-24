@@ -26,7 +26,12 @@
     "related": {
       "type": "array",
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^(AP|RFC|DR)-[0-9]{4,}$" }
+      "items": { "type": "string", "pattern": "^(AP|DR)-[0-9]{4,}$" }
+    },
+    "source_discussion": {
+      "description": "Platform Enhancement Proposal discussion this record came from",
+      "type": "string",
+      "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/discussions/[0-9]+$"
     },
     "supersedes": {
       "type": "array",

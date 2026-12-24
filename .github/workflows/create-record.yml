@@ -95,7 +95,7 @@ jobs:
             python scripts/validate_records.py --base-ref "origin/$DEFAULT_BRANCH" 2> "$RUNNER_TEMP/error.txt"
             git config user.name "github-actions[bot]"
             git config user.email "41898081+github-actions[bot]@users.noreply.github.com"
-            git add -- "$path" principles/README.md rfcs/README.md decisions/README.md roadmaps/README.md
+            git add -- "$path" principles/README.md decisions/README.md roadmaps/README.md
             git commit -m "$id: $title"
             git push origin "$branch"
             head="$branch"

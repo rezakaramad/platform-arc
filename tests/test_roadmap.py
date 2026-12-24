@@ -13,24 +13,23 @@ import roadmap as rm  # noqa: E402
 import validate_records as vr  # noqa: E402
 
 URL = "https://github.com/o/r/blob/main"
+PROPOSALS = "https://github.com/o/r/discussions/categories/platform-enhancement-proposals"
 
 
 @pytest.fixture
 def repo(tmp_path):
-    for name in ["schemas", "templates", "principles", "rfcs", "decisions", "roadmaps"]:
+    for name in ["schemas", "templates", "principles", "decisions", "roadmaps"]:
         shutil.copytree(ROOT / name, tmp_path / name)
     shutil.copy(ROOT / "ROADMAP.md", tmp_path / "ROADMAP.md")
     return tmp_path
 
 
-def record(repo, directory, number, prefix, status, created="2027-01-10", resolution="Done."):
-    extra = "supersedes: []\nsuperseded_by: []\n" if prefix != "RFC" else ""
-    section = "Resolution" if prefix == "RFC" else "Approval"
-    sections = "\n".join(f"## {s}\n" for s in vr.REQUIRED_SECTIONS[prefix] if s != section)
+def record(repo, directory, number, prefix, status, created="2027-01-10"):
+    sections = "\n".join(f"## {s}\n" for s in vr.REQUIRED_SECTIONS[prefix] if s != "Approval")
     (repo / directory / f"{number:04d}-x.md").write_text(
         f"---\nid: {prefix}-{number:04d}\ntitle: Record {number}\nstatus: {status}\ncreated: {created}\n"
-        f"owner: devex\nteams: [devex]\ntags: []\nsource_issue: {number}\nrelated: []\n{extra}---\n\n"
-        f"{sections}\n## {section}\n\n{resolution}\n"
+        f"owner: devex\nteams: [devex]\ntags: []\nsource_issue: {number}\nrelated: []\n"
+        f"supersedes: []\nsuperseded_by: []\n---\n\n{sections}\n## Approval\n\nDone.\n"
     )
 
 
@@ -49,26 +48,25 @@ def test_previous_quarter_start_wraps_year():
     assert rm.previous_quarter_start("2027-Q1") == datetime.date(2026, 10, 1)
 
 
-def test_review_lists_open_rfcs_and_accepted_decisions(repo):
-    record(repo, "rfcs", 42, "RFC", "in-review")
-    record(repo, "rfcs", 44, "RFC", "rejected")
+def test_review_links_proposals_and_lists_accepted_records(repo):
+    record(repo, "principles", 41, "AP", "accepted")
     record(repo, "decisions", 43, "DR", "accepted")
+    record(repo, "decisions", 44, "DR", "rejected")
     record(repo, "decisions", 45, "DR", "proposed", created="2026-01-01")
-    body = rm.review(repo, "2027-Q1", URL)
-    open_rfcs = body.split("## Open RFCs")[1].split("##")[0]
-    assert f"[RFC-0042]({URL}/rfcs/0042-x.md)" in open_rfcs
-    assert "RFC-0044" not in open_rfcs
+    body = rm.review(repo, "2027-Q1", URL, PROPOSALS)
+    assert f"[Platform Enhancement Proposals]({PROPOSALS})" in body
     accepted = body.split("## Accepted decisions")[1].split("##")[0]
-    assert "DR-0043" in accepted and "DR-0045" not in accepted
+    assert f"[DR-0043]({URL}/decisions/0043-x.md)" in accepted and "AP-0041" in accepted
+    assert "DR-0044" not in accepted and "DR-0045" not in accepted
     recent = body.split("## Records created since 2026-10-01")[1].split("##")[0]
-    assert "DR-0045" not in recent and "RFC-0042" in recent
+    assert "DR-0045" not in recent and "DR-0044" in recent
     assert "Unknown" in body
     assert "- [ ] Observability (SRE)" in body
 
 
 def test_review_empty_repository(repo):
-    body = rm.review(repo, "2027-Q1", URL)
-    assert body.count("None.") == 3
+    body = rm.review(repo, "2027-Q1", URL, PROPOSALS)
+    assert body.count("None.") == 2
 
 
 def test_archive_rolls_over_and_stays_valid(repo):
@@ -92,4 +90,5 @@ def test_archive_refuses_to_overwrite(repo):
 
 
 def test_cli_rejects_invalid_quarter(repo):
-    assert rm.main(["--root", str(repo), "review", "--quarter", "2027-Q5", "--base-url", URL]) == 2
+    args = ["--root", str(repo), "review", "--quarter", "2027-Q5", "--base-url", URL, "--proposals-url", PROPOSALS]
+    assert rm.main(args) == 2
