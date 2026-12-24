@@ -51,4 +51,4 @@ We use Argo CD as the standard GitOps controller for deploying workloads to all 
 
 - Approved by: @rezakaramad (container-platform)
 - Date: 2026-12-24
-- Discussion: https://github.com/rezakaramad/platform-arc/issues/11
+- Discussion: [#11](https://github.com/rezakaramad/platform-arc/issues/11)
