@@ -106,6 +106,7 @@ def test_decision_fields_fill_all_sections_and_tags(repo):
     assert "Dependabot." in sections["Alternatives considered"]
     assert "More PRs." in sections["Consequences"]
     assert "tags: [security, dependencies]" in text
+    assert "\n\n\n" not in text
     assert validate(repo) == []
 
 
