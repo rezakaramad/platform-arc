@@ -9,7 +9,7 @@
 - Git and Markdown are the authoritative source for principles, RFCs, decisions and annual roadmaps.
 - Use generic Decision Records (DRs), with tags for architecture, operations, security and other categories. Do not introduce a separate ADR directory.
 - Keep one current annual `ROADMAP.md`, reviewed quarterly; archive previous years under `roadmaps/`.
-- Use GitHub Issues for intake and ongoing discussion, pull requests for document changes, and Projects for tracking work.
+- Use GitHub Issues for intake and ongoing discussion, and pull requests for document changes. Labels and generated directory indexes provide tracking; GitHub Projects is not used.
 - Protect `main`; automation creates short-lived branches and draft PRs, never commits directly to `main`.
 - Use originating issue numbers as record identifiers, padded to at least four digits. Each new record gets its own intake issue; gaps are intentional.
 - Merging a document is not equivalent to accepting its proposal. Human stakeholders explicitly approve decisions.
@@ -31,7 +31,6 @@ platform-arc/
 │   ├── workflows/
 │   │   ├── create-record.yml
 │   │   ├── validate-records.yml
-│   │   ├── sync-project.yml
 │   │   ├── quarterly-review.yml
 │   │   └── archive-roadmap.yml
 │   ├── prompts/
@@ -176,7 +175,7 @@ Prefer a narrowly scoped GitHub App installation token for automated branch/PR c
 
 **Exit criteria:** One authorized issue produces one draft PR; retries do not duplicate records; parallel submissions remain unique; required PR checks run; main is unchanged until human-approved merge.
 
-## 7. Phase 3 — Validation, indexes and Projects
+## 7. Phase 3 — Validation and indexes
 
 ### `validate-records.yml`
 
@@ -195,24 +194,7 @@ Keep required checks deterministic. AI review must not be a required correctness
 
 Use `generate_indexes.py` to render stable, sorted tables of ID, title, status, owner and links. Preserve introductory text using explicit generated-section markers. Generate indexes in the same PR as record changes; CI checks for drift. This avoids a post-merge bot commit or recursive PR loop.
 
-### GitHub Projects
-
-Create one organization-level project named Platform ARC and link it to the repository. Track intake issues and implementation initiatives, not duplicate items for every Markdown file and PR.
-
-| Field | Values |
-| --- | --- |
-| Team | Container Platform, DevEx, Observability (SRE), Cross-team |
-| Type | RFC, Decision, Principle, Roadmap initiative |
-| Status | Proposed, In Review, Planned, In Progress, Done |
-| Horizon | Q1, Q2, Q3, Q4, Later |
-
-- [ ] Configure views for each team, RFC pipeline and annual roadmap.
-- [ ] Prefer built-in project automation for adding issues where available.
-- [ ] Implement `sync-project.yml` only for missing functionality; use stable field/option IDs and idempotent updates.
-- [ ] Verify organization Projects API permissions separately from repository permissions.
-- [ ] Define field ownership: Markdown owns record status and rationale; Projects owns delivery progress and operational prioritization. Avoid bidirectional sync loops.
-
-**Exit criteria:** Indexes are consistent, invalid references are rejected, and project views show relevant issues without duplicates.
+**Exit criteria:** Indexes are consistent and invalid references are rejected.
 
 ## 8. Phase 4 — AI-assisted workflows
 
@@ -276,7 +258,6 @@ CODEOWNERS can request reviewers and enforce code-owner review, but listing mult
 - [ ] Resolve an RFC and draft two separate linked DRs; verify human approval is required.
 - [ ] Verify a malicious issue body cannot execute commands or change workflow files.
 - [ ] Verify automation cannot push directly to protected main.
-- [ ] Verify Projects synchronization is idempotent and failures are visible.
 - [ ] Run a quarterly review twice; verify one review issue and evidence-backed reporting.
 - [ ] Test annual rollover and archive collision handling.
 
@@ -296,22 +277,20 @@ Establish baselines during the pilot before agreeing numerical targets.
 
 ## 13. Implementation order and open decisions
 
-Deliver phases 1 and 2 first. Add Projects synchronization and AI only after the basic contribution workflow works reliably. Roadmap automation can follow independently once ownership is established.
+Deliver phases 1 and 2 first. Add AI only after the basic contribution workflow works reliably. Roadmap automation can follow independently once ownership is established.
 
 Before implementation, confirm:
 
 - [ ] GitHub organization, team slugs and repository permissions.
 - [ ] GitHub App or other approved automation identity and token policy.
 - [ ] Required review rules for team-specific and cross-team decisions.
-- [ ] Existing Projects configuration and whether delivery tracking belongs elsewhere.
 - [ ] Copilot licensing, supported clients and approved AI data handling.
 - [ ] Whether existing record IDs need migration; preserve existing IDs and handle collisions before adopting issue-based numbering.
 
-No live repository configuration has been inspected or changed. The plan assumes GitHub Actions and organization-level Projects are available. Workflow names and implementation choices are proposals; validate them against organization policies during the foundation phase.
+No live repository configuration has been inspected or changed. The plan assumes GitHub Actions is available. Workflow names and implementation choices are proposals; validate them against organization policies during the foundation phase.
 
 ## References
 
 - [GitHub Issue Forms](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-forms)
 - [GitHub Actions](https://docs.github.com/en/actions)
-- [GitHub Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects)
 - [GitHub Copilot customization](https://docs.github.com/en/copilot/reference/customization-cheat-sheet)
