@@ -50,3 +50,19 @@ body:
     attributes:
       label: Proposed decision
       description: Optional initial proposal.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Include "do nothing".
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequences
+      description: Optional. Positive, negative and operational consequences.
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Optional, comma-separated, lowercase-with-hyphens.
+      placeholder: security, dependencies

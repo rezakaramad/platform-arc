@@ -44,3 +44,14 @@ body:
     attributes:
       label: Proposed statement
       description: Optional initial wording.
+  - type: textarea
+    id: implications
+    attributes:
+      label: Implications
+      description: Optional. What teams must, should or must not do as a consequence.
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Optional, comma-separated, lowercase-with-hyphens.
+      placeholder: self-service, security
