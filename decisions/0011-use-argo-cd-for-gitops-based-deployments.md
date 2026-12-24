@@ -1,7 +1,7 @@
 ---
 id: DR-0011
 title: Use Argo CD for GitOps-based deployments
-status: proposed
+status: accepted
 created: 2026-12-24
 owner: container-platform
 teams: [container-platform, devex, site-reliability-engineering-sre]
@@ -49,6 +49,6 @@ We use Argo CD as the standard GitOps controller for deploying workloads to all 
 
 ## Approval
 
-_Pending._
-
-<!-- Filled in by a status-change PR: approvers (name, team), date and link to the discussion. -->
+- Approved by: @rezakaramad (container-platform)
+- Date: 2026-12-24
+- Discussion: [#11](https://github.com/rezakaramad/platform-arc/issues/11)
