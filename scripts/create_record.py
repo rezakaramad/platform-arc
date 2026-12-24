@@ -27,14 +27,21 @@ OWNERS = TEAMS + ["cross-team"]
 TITLE_PREFIX_RE = re.compile(r"^\s*(DR|AP|Roadmap)\s*:\s*", re.I)
 REF_RE = re.compile(r"\b(?:AP|DR)-\d{4,}\b")
 DISCUSSION_RE = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/discussions/\d+")
+TAG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NO_RESPONSE = "_No response_"
 MAX_TITLE = 120
 MAX_SLUG = 50
+MAX_TAGS = 10
 
 # issue form field label -> record section, per ID prefix
 FIELD_SECTIONS = {
-    "DR": {"Context": "Context", "Proposed decision": "Decision"},
-    "AP": {"Context": "Rationale", "Proposed statement": "Statement"},
+    "DR": {
+        "Context": "Context",
+        "Proposed decision": "Decision",
+        "Alternatives considered": "Alternatives considered",
+        "Consequences": "Consequences",
+    },
+    "AP": {"Context": "Rationale", "Proposed statement": "Statement", "Implications": "Implications"},
 }
 FORM_FIELDS = {
     "Owning team",
@@ -44,6 +51,10 @@ FORM_FIELDS = {
     "Context",
     "Proposed decision",
     "Proposed statement",
+    "Alternatives considered",
+    "Consequences",
+    "Implications",
+    "Tags",
 }
 
 
@@ -153,6 +164,7 @@ def render(issue: dict, info: dict, root: Path, today: datetime.date) -> str:
     known = existing_ids(root)
     related = [ref for ref in dict.fromkeys(REF_RE.findall(fields.get("Related records", ""))) if ref in known]
     source = DISCUSSION_RE.search(fields.get("Source proposal", ""))
+    tags = [t for t in dict.fromkeys(re.split(r"[,\s]+", fields.get("Tags", "").lower())) if TAG_RE.match(t)]
 
     meta = {
         "id": info["id"],
@@ -161,7 +173,7 @@ def render(issue: dict, info: dict, root: Path, today: datetime.date) -> str:
         "created": today,
         "owner": owner,
         "teams": teams,
-        "tags": [],
+        "tags": tags[:MAX_TAGS],
         "source_issue": info["number"],
         "related": related,
         "supersedes": [],

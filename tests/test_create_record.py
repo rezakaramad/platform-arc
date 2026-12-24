@@ -94,6 +94,30 @@ def test_created_decision_and_principle_are_valid(repo, label, prefix, proposal_
     assert validate(repo) == []
 
 
+def test_decision_fields_fill_all_sections_and_tags(repo):
+    body = (
+        "### Owning team\n\ndevex\n\n### Context\n\nWhy.\n\n### Proposed decision\n\nWe use Renovate.\n\n"
+        "### Alternatives considered\n\nDependabot.\n\n### Consequences\n\nMore PRs.\n\n"
+        "### Tags\n\nSecurity, dependencies, bad_tag, security, -x"
+    )
+    info = create(repo, issue(body=body))
+    text = (repo / info["path"]).read_text()
+    sections = vr.parse_document("x", text, [])[1]
+    assert "Dependabot." in sections["Alternatives considered"]
+    assert "More PRs." in sections["Consequences"]
+    assert "tags: [security, dependencies]" in text
+    assert validate(repo) == []
+
+
+def test_principle_implications_field(repo):
+    body = "### Owning team\n\ncross-team\n\n### Context\n\nWhy.\n\n### Implications\n\nTeams must X.\n\n### Tags\n\n_No response_"
+    info = create(repo, issue(title="AP: Self-service first", label="type:principle", body=body))
+    text = (repo / info["path"]).read_text()
+    assert "Teams must X." in vr.parse_document("x", text, [])[1]["Implications"]
+    assert "tags: []" in text
+    assert validate(repo) == []
+
+
 def test_cross_team_owner_defaults_to_all_teams(repo):
     body = "### Owning team\n\ncross-team\n\n### Context\n\nWhy."
     info = create(repo, issue(body=body))
