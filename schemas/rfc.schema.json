@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/jysk-dev/platform-arc/schemas/rfc.schema.json",
+  "$id": "https://github.com/rezakaramad/platform-arc/schemas/rfc.schema.json",
   "title": "RFC front matter",
   "type": "object",
   "additionalProperties": false,

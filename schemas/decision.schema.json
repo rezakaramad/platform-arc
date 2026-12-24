@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/jysk-dev/platform-arc/schemas/decision.schema.json",
+  "$id": "https://github.com/rezakaramad/platform-arc/schemas/decision.schema.json",
   "title": "Decision Record front matter",
   "type": "object",
   "additionalProperties": false,
