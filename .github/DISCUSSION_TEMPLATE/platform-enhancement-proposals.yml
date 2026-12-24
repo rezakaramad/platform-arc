@@ -1,0 +1,77 @@
+title: "[PEP] "
+labels: ["pep:draft"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share an idea for improving the platform. Rough is fine: unknowns belong in **Open questions**.
+        Accepted proposals are recorded as Decision Records in this repository.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence describing the proposal.
+    validations:
+      required: true
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Proposing team
+      options:
+        - container-platform
+        - devex
+        - site-reliability-engineering-sre
+        - cross-team
+    validations:
+      required: true
+  - type: checkboxes
+    id: teams
+    attributes:
+      label: Affected teams
+      options:
+        - label: container-platform
+        - label: devex
+        - label: site-reliability-engineering-sre
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / motivation
+      description: What hurts today, and for whom? Link evidence where available.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What do you suggest? Sketches, diagrams and links are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including "do nothing".
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and risks
+      description: Effects on teams, users, operations, security or cost.
+  - type: textarea
+    id: questions
+    attributes:
+      label: Open questions
+  - type: input
+    id: related
+    attributes:
+      label: Related records
+      description: Optional, e.g. DR-0043, AP-0041, or links to other discussions.
+  - type: dropdown
+    id: feedback
+    attributes:
+      label: Feedback wanted
+      options:
+        - Is this worth pursuing?
+        - Feedback on the approach
+        - Ready for a decision
+    validations:
+      required: true
