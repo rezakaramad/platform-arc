@@ -8,6 +8,9 @@ config:
     front_matter_title: ""
   MD041:
     front_matter_title: ""
+  # Records mix template text with contributor text; don't force one emphasis style.
+  MD049: false
+  MD050: false
 ignores:
   # Templates for GitHub/Copilot, not documents.
   - ".github/pull_request_template.md"
