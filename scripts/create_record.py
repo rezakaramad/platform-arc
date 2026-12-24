@@ -104,7 +104,12 @@ def demote_headings(text: str) -> str:
 
 def fill_section(body: str, section: str, text: str) -> str:
     pattern = re.compile(rf"(^## {re.escape(section)}[ \t]*\n)(.*?)(?=^## |\Z)", re.M | re.S)
-    return pattern.sub(lambda m: f"{m.group(1)}{m.group(2).rstrip()}\n\n{text.strip()}\n\n", body, count=1)
+
+    def replace(m: re.Match) -> str:
+        parts = [p for p in (m.group(2).strip(), text.strip()) if p]
+        return f"{m.group(1)}\n" + "\n\n".join(parts) + "\n\n"
+
+    return pattern.sub(replace, body, count=1)
 
 
 def existing_record(root: Path, number: int) -> Path | None:
