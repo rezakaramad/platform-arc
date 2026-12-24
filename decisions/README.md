@@ -5,5 +5,7 @@ Decision Records (DRs) for architecture, operations, security and other categori
 Accepted decisions are not rewritten; material changes require a new DR that `supersedes` the old one.
 
 <!-- BEGIN GENERATED INDEX -->
-_No decisions yet._
+| ID | Title | Status | Owner | Created |
+| --- | --- | --- | --- | --- |
+| [DR-0006](0006-use-renovate-for-automated-dependency-updates.md) | Use Renovate for automated dependency updates | proposed | devex | 2026-12-24 |
 <!-- END GENERATED INDEX -->
