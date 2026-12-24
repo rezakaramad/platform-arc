@@ -1,0 +1,40 @@
+name: New Principle
+description: Propose a shared architecture principle.
+title: "AP: "
+labels: ["type:principle", "status:intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issue number becomes the principle ID (e.g. issue #41 -> AP-0041).
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owning team
+      options:
+        - container-platform
+        - devex
+        - site-reliability-engineering-sre
+        - cross-team
+    validations:
+      required: true
+  - type: checkboxes
+    id: teams
+    attributes:
+      label: Affected teams
+      options:
+        - label: container-platform
+        - label: devex
+        - label: site-reliability-engineering-sre
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why do we need this principle?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed statement
+      description: Optional initial wording.

@@ -1,0 +1,77 @@
+# Contributing to Platform ARC
+
+Platform ARC holds the principles, RFCs, decisions and annual roadmap of the platform domain: Container Platform, DevEx and Observability (SRE). Git is the source of truth; GitHub Issues carry discussion; Projects track delivery.
+
+**AI drafts and reviews; scripts validate; humans decide.**
+
+## Record types
+
+| Artifact | ID | Path | Initial status | Template |
+| --- | --- | --- | --- | --- |
+| Principle | AP-0041 | `principles/0041-self-service.md` | proposed | [principle](templates/principle-template.md) |
+| RFC | RFC-0042 | `rfcs/0042-unified-secrets.md` | idea | [rfc](templates/rfc-template.md) |
+| Decision | DR-0043 | `decisions/0043-secrets-integration.md` | proposed | [decision](templates/decision-template.md) |
+| Roadmap | year | `ROADMAP.md` | active | [roadmap](templates/roadmap-template.md) |
+
+- The record number is the **intake issue number**, padded to four digits. One issue = one record. Gaps are intentional.
+- Filenames are `NNNN-kebab-case-slug.md`. IDs and paths never change after merge; records are never deleted.
+- Decisions of every category (architecture, operations, security, ...) are DRs, distinguished by `tags`.
+- Teams: `container-platform`, `devex`, `site-reliability-engineering-sre`. `owner` may also be `cross-team`.
+
+## Lifecycle
+
+| Artifact | Allowed transitions |
+| --- | --- |
+| RFC | idea → draft → in-review → accepted / rejected / deferred; deferred → draft |
+| Decision, Principle | proposed → accepted / rejected; accepted → superseded / deprecated |
+| Roadmap | active annual document → archived snapshot in `roadmaps/YYYY.md` |
+
+- **Merging a record does not accept it.** Only the `status` field counts.
+- Moving to a resolved status requires a status-change PR that fills the `## Resolution` (RFC) or `## Approval` (DR/AP) section with who decided, when and a link to the discussion.
+- Accepted decision rationale is preserved: CI rejects edits to the rationale sections of accepted, superseded or deprecated DRs and principles. Material changes need a new DR with `supersedes`, and the old DR gets `superseded_by` plus status `superseded`, in the same PR. Typo-level fixes can be made in a PR labelled `correction`, which reviewers must approve.
+- An accepted RFC may lead to zero or more DRs, each with its own intake issue.
+
+## How to contribute
+
+1. Open an issue with the matching form (New RFC, New Decision Record, New Principle, Roadmap initiative).
+2. A maintainer applies the `create-record` label (or runs the **Create record** workflow with the issue number). Automation creates a branch such as `rfc/0042-unified-secrets-management`, fills the template from the issue, updates the indexes and opens a **draft** PR. Reruns return the existing PR instead of creating a duplicate.
+3. Complete the record on that branch, then click **Ready for review**. This runs the required checks and requests reviewers; draft PRs opened by automation do not run checks until then.
+
+To create a record manually instead, branch from `main`, copy the template, replace the `{{...}}` placeholders, run `python scripts/generate_indexes.py`, and validate locally:
+
+```sh
+pip install -r requirements.txt
+python -m pytest -q tests
+python scripts/validate_records.py --base-ref origin/main
+```
+
+In both cases:
+
+- PRs use `Refs #<issue>` (not `Closes`). Keep the issue open while the proposal is active; close it when the record reaches its terminal state.
+- Roadmap proposals edit `ROADMAP.md` directly; they do not create a numbered record.
+
+## Roadmap lifecycle
+
+- On the first day of each quarter, the **Quarterly roadmap review** workflow opens one review issue listing open RFCs, accepted decisions and recent records. Each team reviews its section and opens a roadmap update PR that sets `last_reviewed`. The [review-roadmap prompt](.github/prompts/review-roadmap.prompt.md) can help prepare it.
+- At year end, a maintainer runs **Archive roadmap** with the year. It opens a draft PR that moves `ROADMAP.md` to `roadmaps/YYYY.md` and starts the next year from the template; carry unfinished initiatives over on that branch. Archives are never overwritten or edited.
+
+## Approval rules
+
+| Change | Required approval |
+| --- | --- |
+| Team-specific RFC/DR resolution | Owning team, plus each team listed in `teams` |
+| Cross-team RFC/DR and all principles | One representative from each of the three teams |
+| Roadmap changes | One representative from each team whose section changes |
+| Scripts, schemas, workflows | Repository maintainers |
+
+CODEOWNERS requests reviews from all three teams but does not by itself enforce approval from every affected team. Reviewers check the table above before approving status changes.
+
+## Labels
+
+| Group | Labels |
+| --- | --- |
+| Type | `type:rfc`, `type:decision`, `type:principle`, `type:roadmap` |
+| Team | `team:container-platform`, `team:devex`, `team:site-reliability-engineering-sre`, `team:cross-team` |
+| Status | `status:intake`, `status:draft`, `status:in-review`, `status:resolved` |
+| Automation | `create-record` (maintainers only; removed automatically after the run) |
+| Review | `correction` (allows reviewed fixes to accepted rationale) |

@@ -1,0 +1,40 @@
+name: New RFC
+description: Propose an idea or change for discussion as a Request for Comments.
+title: "RFC: "
+labels: ["type:rfc", "status:intake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The issue number becomes the RFC ID (e.g. issue #42 -> RFC-0042). Keep it short; missing details can be added in the draft PR.
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owning team
+      options:
+        - container-platform
+        - devex
+        - site-reliability-engineering-sre
+        - cross-team
+    validations:
+      required: true
+  - type: checkboxes
+    id: teams
+    attributes:
+      label: Affected teams
+      options:
+        - label: container-platform
+        - label: devex
+        - label: site-reliability-engineering-sre
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What problem are we solving, and for whom? Link evidence where available.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Initial proposal
+      description: Optional. Leave empty if this is just an idea.

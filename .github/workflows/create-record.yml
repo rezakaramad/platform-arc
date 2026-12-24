@@ -1,0 +1,121 @@
+name: Create record
+
+# A maintainer applies the `create-record` label to an intake issue (or runs this manually).
+# Issue text is untrusted: it is only passed to scripts via files, never interpolated into shell.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Intake issue number
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: create-record-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  create:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'create-record'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      ACTOR: ${{ github.actor }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Authorize trigger
+        run: |
+          [[ "$ISSUE" =~ ^[0-9]+$ ]] || { echo "::error::invalid issue number"; exit 1; }
+          perm=$(gh api "repos/$GH_REPO/collaborators/$ACTOR/permission" --jq .permission)
+          case "$perm" in
+            admin|maintain|write) echo "$ACTOR has $perm permission" ;;
+            *) echo "::error::$ACTOR ($perm) is not allowed to create records" > "$RUNNER_TEMP/error.txt"; cat "$RUNNER_TEMP/error.txt"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Plan record
+        run: |
+          gh api "repos/$GH_REPO/issues/$ISSUE" > "$RUNNER_TEMP/issue.json"
+          python scripts/create_record.py --issue-json "$RUNNER_TEMP/issue.json" --dry-run \
+            > "$RUNNER_TEMP/plan.json" 2> "$RUNNER_TEMP/error.txt"
+          cat "$RUNNER_TEMP/plan.json"
+
+      - name: Create branch and draft PR
+        run: |
+          set -euo pipefail
+          plan="$RUNNER_TEMP/plan.json"
+          id=$(jq -r .id "$plan")
+          title=$(jq -r .title "$plan")
+          path=$(jq -r .path "$plan")
+          branch=$(jq -r .branch "$plan")
+          prefix=$(jq -r .branch_prefix "$plan")
+          type_label="type:$(jq -r .schema "$plan")"
+          existing=$(jq -r '.existing // empty' "$plan")
+
+          if [ -n "$existing" ]; then
+            gh issue comment "$ISSUE" --body "$id already exists on \`$DEFAULT_BRANCH\`: \`$existing\`"
+            exit 0
+          fi
+
+          pr=$(gh pr list --state open --limit 200 --json headRefName,url \
+            | jq -r --arg p "$prefix" 'map(select(.headRefName | startswith($p))) | .[0].url // empty')
+          if [ -n "$pr" ]; then
+            gh issue comment "$ISSUE" --body "A PR for $id already exists: $pr"
+            exit 0
+          fi
+
+          # Reuse a branch left by a previous partial run instead of creating a second one.
+          head=$(git ls-remote --heads origin | awk '{sub("refs/heads/", "", $2); print $2}' \
+            | awk -v p="$prefix" 'index($0, p) == 1' | head -n1)
+          if [ -z "$head" ]; then
+            git switch -c "$branch"
+            python scripts/create_record.py --issue-json "$RUNNER_TEMP/issue.json" 2> "$RUNNER_TEMP/error.txt"
+            python scripts/generate_indexes.py
+            python scripts/validate_records.py --base-ref "origin/$DEFAULT_BRANCH" 2> "$RUNNER_TEMP/error.txt"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898081+github-actions[bot]@users.noreply.github.com"
+            git add -- "$path" principles/README.md rfcs/README.md decisions/README.md roadmaps/README.md
+            git commit -m "$id: $title"
+            git push origin "$branch"
+            head="$branch"
+          fi
+
+          body=$(printf 'Refs #%s\n\nDrafted from the intake issue. Complete the record, then click **Ready for review** to run required checks and request reviewers.\n' "$ISSUE")
+          url=$(gh pr create --draft --base "$DEFAULT_BRANCH" --head "$head" --title "$id: $title" --body "$body")
+          gh issue comment "$ISSUE" --body "Draft PR for $id: $url"
+
+          gh pr edit "$url" --add-label "$type_label" --add-label status:draft \
+            || echo "::warning::could not label PR (do the labels exist?)"
+          gh issue edit "$ISSUE" --remove-label status:intake --add-label status:draft \
+            || echo "::warning::could not update issue labels"
+
+      - name: Report failure
+        if: failure()
+        run: |
+          detail=$(cat "$RUNNER_TEMP/error.txt" 2>/dev/null || true)
+          gh issue comment "$ISSUE" --body "$(printf 'Record creation failed: %s\n\n```\n%s\n```\n' "$RUN_URL" "$detail")"
+
+      - name: Remove trigger label
+        if: always() && github.event_name == 'issues'
+        run: gh issue edit "$ISSUE" --remove-label create-record || true
