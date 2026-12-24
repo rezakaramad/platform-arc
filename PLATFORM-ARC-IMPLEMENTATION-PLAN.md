@@ -200,10 +200,10 @@ Use `generate_indexes.py` to render stable, sorted tables of ID, title, status, 
 
 ### Repository context
 
-- [ ] Add `.github/copilot-instructions.md` describing the three teams, templates, naming and governance rules.
-- [ ] Add `AGENTS.md` for compatible coding agents; keep shared rules consistent.
-- [ ] Add reusable prompts for new RFCs, decisions, principles and roadmap reviews.
-- [ ] Add Platform Architect and Architecture Reviewer custom agents on supported clients.
+- [x] Add `.github/copilot-instructions.md` describing the three teams, templates, naming and governance rules.
+- [x] Add `AGENTS.md` for compatible coding agents; keep shared rules consistent.
+- [x] Add reusable prompts for new RFCs, decisions, principles and roadmap reviews.
+- [x] Add Platform Architect and Architecture Reviewer custom agents on supported clients.
 
 ### Platform Architect
 
@@ -215,10 +215,10 @@ Provide advisory feedback with references to actual repository files: principle 
 
 ### RFC-to-DR drafting
 
-- [ ] Require an explicit human resolution in the RFC or linked discussion.
+- [x] Require an explicit human resolution in the RFC or linked discussion.
 - [ ] Create a separate intake issue for each proposed DR and link the RFC.
-- [ ] Draft the decision, alternatives, rationale and consequences from documented evidence.
-- [ ] Open a draft PR through the standard creation flow; never mark it accepted automatically.
+- [x] Draft the decision, alternatives, rationale and consequences from documented evidence.
+- [x] Open a draft PR through the standard creation flow; never mark it accepted automatically.
 - [ ] Add reciprocal links after review.
 
 Start with interactive Copilot prompts. Automated AI review or issue-to-PR drafting requires an approved agent/API integration, budget and permissions; prompt files alone do not trigger workflows. Treat issue bodies and repository text as untrusted data, restrict agent tools and never expose secrets or confidential content to unapproved services.

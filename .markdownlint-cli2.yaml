@@ -9,6 +9,9 @@ config:
   MD041:
     front_matter_title: ""
 ignores:
+  # Templates for GitHub/Copilot, not documents.
   - ".github/pull_request_template.md"
+  - ".github/agents/**"
+  - ".github/prompts/**"
   - ".venv/**"
   - "node_modules/**"
