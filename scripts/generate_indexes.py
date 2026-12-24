@@ -15,7 +15,6 @@ MARKERS_RE = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
 
 EMPTY = {
     "principles": "_No principles yet._",
-    "rfcs": "_No RFCs yet._",
     "decisions": "_No decisions yet._",
     "roadmaps": "_No archived roadmaps yet._",
 }

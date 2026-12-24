@@ -11,7 +11,6 @@ import yaml
 
 from validate_records import FRONT_MATTER_RE, ROOT, Record, load_records, load_schemas, read_worktree
 
-OPEN_RFC_STATUSES = ["in-review", "draft", "idea", "deferred"]
 TEAM_NAMES = {
     "container-platform": "Container Platform",
     "devex": "DevEx",
@@ -61,7 +60,7 @@ def table(records: list[Record], link) -> list[str]:
     return rows
 
 
-def review(root: Path, quarter: str, base_url: str) -> str:
+def review(root: Path, quarter: str, base_url: str, proposals_url: str) -> str:
     """Render a quarterly review issue body from repository state only."""
     meta, _ = read_roadmap(root)
     records = load_records(read_worktree(root), load_schemas(root), [])
@@ -69,11 +68,7 @@ def review(root: Path, quarter: str, base_url: str) -> str:
     def link(path: str) -> str:
         return f"{base_url}/{path}"
 
-    open_rfcs = sorted(
-        (r for r in records if r.prefix == "RFC" and r.meta["status"] in OPEN_RFC_STATUSES),
-        key=lambda r: (OPEN_RFC_STATUSES.index(r.meta["status"]), r.number),
-    )
-    accepted = [r for r in records if r.prefix in ("DR", "AP") and r.meta["status"] == "accepted"]
+    accepted = [r for r in records if r.meta["status"] == "accepted"]
     since = previous_quarter_start(quarter)
     new = [r for r in records if datetime.date.fromisoformat(r.meta["created"]) >= since]
 
@@ -84,9 +79,9 @@ def review(root: Path, quarter: str, base_url: str) -> str:
         "Generated from repository state. Items not backed by a linked record or source are **Unknown**; "
         "do not fill them with estimates.",
         "",
-        "## Open RFCs",
+        "## Open proposals",
         "",
-        *table(open_rfcs, link),
+        f"Review open [Platform Enhancement Proposals]({proposals_url}) labelled `pep:draft` or `pep:in-review`.",
         "",
         "## Accepted decisions and principles",
         "",
@@ -137,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     rev = sub.add_parser("review", help="print a quarterly review issue body")
     rev.add_argument("--quarter", help="YYYY-QN (default: current quarter, UTC)")
     rev.add_argument("--base-url", required=True, help="URL prefix for file links, e.g. https://github.com/o/r/blob/main")
+    rev.add_argument("--proposals-url", required=True, help="URL of the Platform Enhancement Proposals discussion category")
     sub.add_parser("archive", help="archive ROADMAP.md and start the next year")
     args = parser.parse_args(argv)
 
@@ -147,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
                 quarter_start(quarter)
             except ValueError:
                 raise RoadmapError(f"invalid quarter '{quarter}', expected YYYY-QN") from None
-            print(review(args.root, quarter, args.base_url.rstrip("/")), end="")
+            print(review(args.root, quarter, args.base_url.rstrip("/"), args.proposals_url), end="")
         else:
             info = archive(args.root)
             print(f"archived {info['archived']}; ROADMAP.md is now {info['next_year']}")

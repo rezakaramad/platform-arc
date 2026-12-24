@@ -29,6 +29,7 @@ jobs:
       # Scheduled events carry no repository payload; they always run on the default branch.
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
       BASE_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch || github.ref_name }}
+      PROPOSALS_URL: ${{ github.server_url }}/${{ github.repository }}/discussions/categories/platform-enhancement-proposals
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,7 +57,7 @@ jobs:
             exit 0
           fi
 
-          python scripts/roadmap.py review --quarter "$quarter" --base-url "$BASE_URL" > "$RUNNER_TEMP/body.md"
+          python scripts/roadmap.py review --quarter "$quarter" --base-url "$BASE_URL" --proposals-url "$PROPOSALS_URL" > "$RUNNER_TEMP/body.md"
           url=$(gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md")
           echo "Created $url"
           gh issue edit "$url" --add-label type:roadmap || echo "::warning::could not add label type:roadmap"

@@ -16,7 +16,7 @@ superseded_by: []
 
 ## Context
 
-<!-- Forces at play, constraints and the originating RFC if any. -->
+<!-- Forces at play, constraints and the originating proposal discussion if any. -->
 
 ## Decision
 

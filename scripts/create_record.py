@@ -19,25 +19,32 @@ from validate_records import FRONT_MATTER_RE, KINDS, ROOT, load_schemas
 
 # label -> (directory, branch prefix)
 TYPES = {
-    "type:rfc": ("rfcs", "rfc"),
     "type:decision": ("decisions", "decision"),
     "type:principle": ("principles", "principle"),
 }
 TEAMS = ["container-platform", "devex", "site-reliability-engineering-sre"]
 OWNERS = TEAMS + ["cross-team"]
-TITLE_PREFIX_RE = re.compile(r"^\s*(RFC|DR|AP|Roadmap)\s*:\s*", re.I)
-REF_RE = re.compile(r"\b(?:AP|RFC|DR)-\d{4,}\b")
+TITLE_PREFIX_RE = re.compile(r"^\s*(DR|AP|Roadmap)\s*:\s*", re.I)
+REF_RE = re.compile(r"\b(?:AP|DR)-\d{4,}\b")
+DISCUSSION_RE = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/discussions/\d+")
 NO_RESPONSE = "_No response_"
 MAX_TITLE = 120
 MAX_SLUG = 50
 
 # issue form field label -> record section, per ID prefix
 FIELD_SECTIONS = {
-    "RFC": {"Context": "Motivation", "Initial proposal": "Proposal"},
     "DR": {"Context": "Context", "Proposed decision": "Decision"},
     "AP": {"Context": "Rationale", "Proposed statement": "Statement"},
 }
-FORM_FIELDS = {"Owning team", "Affected teams", "Related records", "Context", "Initial proposal", "Proposed decision", "Proposed statement"}
+FORM_FIELDS = {
+    "Owning team",
+    "Affected teams",
+    "Source proposal",
+    "Related records",
+    "Context",
+    "Proposed decision",
+    "Proposed statement",
+}
 
 
 class IntakeError(Exception):
@@ -145,11 +152,12 @@ def render(issue: dict, info: dict, root: Path, today: datetime.date) -> str:
     teams = [t for t in TEAMS if t in checked] or ([owner] if owner in TEAMS else list(TEAMS))
     known = existing_ids(root)
     related = [ref for ref in dict.fromkeys(REF_RE.findall(fields.get("Related records", ""))) if ref in known]
+    source = DISCUSSION_RE.search(fields.get("Source proposal", ""))
 
     meta = {
         "id": info["id"],
         "title": info["title"],
-        "status": "idea" if info["prefix"] == "RFC" else "proposed",
+        "status": "proposed",
         "created": today,
         "owner": owner,
         "teams": teams,
@@ -160,7 +168,10 @@ def render(issue: dict, info: dict, root: Path, today: datetime.date) -> str:
         "superseded_by": [],
     }
     order = load_schemas(root)[info["schema"]]["required"]
-    front_matter = yaml.safe_dump({k: meta[k] for k in order}, sort_keys=False, allow_unicode=True, default_flow_style=None)
+    ordered = {k: meta[k] for k in order}
+    if source:
+        ordered["source_discussion"] = source.group(0)
+    front_matter = yaml.safe_dump(ordered, sort_keys=False, allow_unicode=True, default_flow_style=None)
 
     template = (root / "templates" / f"{info['schema']}-template.md").read_text(encoding="utf-8")
     match = FRONT_MATTER_RE.match(template)

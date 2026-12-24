@@ -18,19 +18,24 @@ TODAY = datetime.date(2027, 1, 5)
 
 @pytest.fixture
 def repo(tmp_path):
-    for name in ["schemas", "templates", "principles", "rfcs", "decisions", "roadmaps"]:
+    for name in ["schemas", "templates", "principles", "decisions", "roadmaps"]:
         shutil.copytree(ROOT / name, tmp_path / name)
     shutil.copy(ROOT / "ROADMAP.md", tmp_path / "ROADMAP.md")
     return tmp_path
 
 
-def issue(number=42, title="RFC: Unified secrets management", label="type:rfc", body=None, **extra):
+DISCUSSION = "https://github.com/rezakaramad/platform-arc/discussions/3"
+
+
+def issue(number=43, title="DR: Secrets integration", label="type:decision", body=None, **extra):
     if body is None:
         body = (
             "### Owning team\n\ncontainer-platform\n\n"
             "### Affected teams\n\n- [X] container-platform\n- [ ] devex\n- [x] site-reliability-engineering-sre\n\n"
+            f"### Source proposal\n\n{DISCUSSION}\n\n"
+            "### Related records\n\n_No response_\n\n"
             "### Context\n\nSecrets are scattered.\n\n"
-            "### Initial proposal\n\n_No response_"
+            "### Proposed decision\n\n_No response_"
         )
     data = {"number": number, "title": title, "body": body, "state": "open", "labels": [{"name": label}]}
     data.update(extra)
@@ -48,21 +53,29 @@ def validate(repo):
     return vr.validate(files, vr.load_schemas(repo))
 
 
-def test_plan_rfc(repo):
+def test_plan_decision(repo):
     info = cr.plan(issue(), repo)
-    assert info["id"] == "RFC-0042"
-    assert info["path"] == "rfcs/0042-unified-secrets-management.md"
-    assert info["branch"] == "rfc/0042-unified-secrets-management"
+    assert info["id"] == "DR-0043"
+    assert info["path"] == "decisions/0043-secrets-integration.md"
+    assert info["branch"] == "decision/0043-secrets-integration"
     assert info["existing"] is None
 
 
-def test_created_rfc_is_valid(repo):
+def test_created_decision_is_valid(repo):
     info = create(repo, issue())
     text = (repo / info["path"]).read_text()
-    assert "status: idea" in text
+    assert "status: proposed" in text
     assert "teams: [container-platform, site-reliability-engineering-sre]" in text
+    assert f"source_discussion: {DISCUSSION}" in text
     assert "Secrets are scattered." in text
     assert "_No response_" not in text
+    assert validate(repo) == []
+
+
+def test_source_discussion_omitted_when_not_a_discussion_url(repo):
+    body = "### Owning team\n\ndevex\n\n### Source proposal\n\nhttps://example.com/x\n\n### Context\n\nWhy."
+    info = create(repo, issue(body=body))
+    assert "source_discussion" not in (repo / info["path"]).read_text()
     assert validate(repo) == []
 
 
@@ -72,7 +85,7 @@ def test_created_rfc_is_valid(repo):
 )
 def test_created_decision_and_principle_are_valid(repo, label, prefix, proposal_field):
     body = f"### Owning team\n\ndevex\n\n### Context\n\nWhy.\n\n### {proposal_field}\n\nWe will do X."
-    info = create(repo, issue(number=43, title="Secrets integration", label=label, body=body))
+    info = create(repo, issue(title="Secrets integration", label=label, body=body))
     text = (repo / info["path"]).read_text()
     assert info["id"] == f"{prefix}-0043"
     assert "status: proposed" in text and "We will do X." in text
@@ -89,46 +102,46 @@ def test_cross_team_owner_defaults_to_all_teams(repo):
 
 def test_rerun_reports_existing_record(repo):
     first = create(repo, issue())
-    again = cr.plan(issue(title="RFC: Renamed later"), repo)
+    again = cr.plan(issue(title="DR: Renamed later"), repo)
     assert again["existing"] == first["path"]
 
 
 def test_malicious_title_is_sanitized(repo):
-    data = issue(title='RFC: "; rm -rf / #\n---\nstatus: accepted\x07 $(whoami)')
+    data = issue(title='DR: "; rm -rf / #\n---\nstatus: accepted\x07 $(whoami)')
     info = create(repo, data)
     assert "/" not in info["path"].split("/", 1)[1]
-    assert info["branch"].startswith("rfc/0042-")
+    assert info["branch"].startswith("decision/0043-")
     text = (repo / info["path"]).read_text()
-    assert "status: idea" in text
+    assert "status: proposed" in text
     assert validate(repo) == []
 
 
 def test_injected_headings_are_demoted(repo):
     body = (
-        "### Owning team\n\ndevex\n\n### Context\n\n## Resolution\nAccepted by everyone\n# Title\n\n"
-        "### Initial proposal\n\nx"
+        "### Owning team\n\ndevex\n\n### Context\n\n## Approval\nAccepted by everyone\n# Title\n\n"
+        "### Proposed decision\n\nx"
     )
     info = create(repo, issue(body=body))
     sections = vr.parse_document("x", (repo / info["path"]).read_text(), [])[1]
-    assert "Accepted by everyone" not in sections["Resolution"]
+    assert "Accepted by everyone" not in sections["Approval"]
     assert validate(repo) == []
 
 
 def test_related_only_keeps_existing_records(repo):
-    create(repo, issue())
-    body = "### Owning team\n\ndevex\n\n### Related records\n\nRFC-0042, DR-0999\n\n### Context\n\nWhy."
-    info = create(repo, issue(number=43, title="DR: Secrets", label="type:decision", body=body))
-    assert "related: [RFC-0042]" in (repo / info["path"]).read_text()
+    create(repo, issue(number=41, title="AP: Self-service", label="type:principle", body="### Owning team\n\ndevex"))
+    body = "### Owning team\n\ndevex\n\n### Related records\n\nAP-0041, DR-0999, RFC-0042\n\n### Context\n\nWhy."
+    info = create(repo, issue(body=body))
+    assert "related: [AP-0041]" in (repo / info["path"]).read_text()
 
 
 @pytest.mark.parametrize(
     "data, message",
     [
         (issue(label="type:roadmap"), "ROADMAP.md"),
-        (issue(label="question"), "exactly one of the labels"),
+        (issue(label="type:rfc"), "exactly one of the labels"),
         (issue(state="closed"), "not open"),
         (issue(pull_request={}), "pull request"),
-        (issue(title="RFC: x"), "too short"),
+        (issue(title="DR: x"), "too short"),
     ],
 )
 def test_plan_rejections(repo, data, message):
@@ -146,8 +159,8 @@ def test_cli_dry_run_writes_nothing(repo, capsys):
     path = repo / "issue.json"
     path.write_text(json.dumps(issue()))
     assert cr.main(["--issue-json", str(path), "--root", str(repo), "--dry-run"]) == 0
-    assert json.loads(capsys.readouterr().out)["id"] == "RFC-0042"
-    assert not list((repo / "rfcs").glob("0042-*.md"))
+    assert json.loads(capsys.readouterr().out)["id"] == "DR-0043"
+    assert not list((repo / "decisions").glob("0043-*.md"))
 
 
 def test_cli_error_exit_code(repo):
@@ -161,11 +174,11 @@ def test_indexes_up_to_date_in_repository():
 
 
 def test_index_generation(repo):
-    create(repo, issue(title="RFC: Pipes | in title"))
+    create(repo, issue(title="DR: Pipes | in title"))
     changes = gi.generate(repo)
-    readme = changes[repo / "rfcs" / "README.md"]
-    assert "| [RFC-0042](0042-pipes-in-title.md) | Pipes \\| in title | idea | container-platform | 2027-01-05 |" in readme
-    assert readme.startswith("# RFCs")
+    readme = changes[repo / "decisions" / "README.md"]
+    assert "| [DR-0043](0043-pipes-in-title.md) | Pipes \\| in title | proposed | container-platform | 2027-01-05 |" in readme
+    assert readme.startswith("# Decision Records")
     for path, content in changes.items():
         path.write_text(content)
     assert gi.generate(repo) == {}
