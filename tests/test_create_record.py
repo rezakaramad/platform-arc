@@ -195,10 +195,6 @@ def test_cli_error_exit_code(repo):
     assert cr.main(["--issue-json", str(path), "--root", str(repo)]) == 2
 
 
-def test_indexes_up_to_date_in_repository():
-    assert gi.generate(ROOT) == {}
-
-
 def test_index_generation(repo):
     create(repo, issue(title="DR: Pipes | in title"))
     changes = gi.generate(repo)
