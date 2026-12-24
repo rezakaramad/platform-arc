@@ -255,10 +255,24 @@ def test_current_roadmap_year_already_archived():
 # Lifecycle checks against the base branch
 
 
-def test_new_record_must_start_in_initial_status():
+@pytest.mark.parametrize("status", ["proposed", "accepted", "rejected"])
+def test_new_record_can_be_merged_decided(status):
     base = {"ROADMAP.md": ROADMAP}
-    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status="accepted", approval="Approved.")}
-    assert_error(run(head, base), "must start as 'proposed'")
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status=status, approval="Approved by @a, 2027-02-01.")}
+    assert run(head, base) == []
+
+
+def test_new_record_accepted_without_approval_fails():
+    base = {"ROADMAP.md": ROADMAP}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status="accepted")}
+    assert_error(run(head, base), "requires a completed '## Approval'")
+
+
+@pytest.mark.parametrize("status", ["superseded", "deprecated"])
+def test_new_record_cannot_start_superseded_or_deprecated(status):
+    base = {"ROADMAP.md": ROADMAP}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(status=status, superseded_by="[DR-0043]", approval="x")}
+    assert_error(run(head, base), "new records must be one of: accepted, proposed, rejected")
 
 
 @pytest.mark.parametrize("old, new", [("proposed", "accepted"), ("proposed", "rejected"), ("accepted", "deprecated")])

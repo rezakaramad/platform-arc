@@ -36,7 +36,7 @@ ROADMAP_SECTIONS = [
     "Annual review",
 ]
 
-INITIAL_STATUS = {"AP": "proposed", "DR": "proposed"}
+NEW_RECORD_STATUSES = {"proposed", "accepted", "rejected"}
 _DECISION_FLOW = {"proposed": {"accepted", "rejected"}, "accepted": {"superseded", "deprecated"}}
 TRANSITIONS = {"DR": _DECISION_FLOW, "AP": _DECISION_FLOW}
 RESOLVED_STATUSES = {
@@ -252,8 +252,9 @@ def check_against_base(
         status = rec.meta["status"]
         old = base.get(rec.id)
         if old is None:
-            if status != INITIAL_STATUS[rec.prefix]:
-                errors.append(f"{rec.path}: new {rec.prefix} records must start as '{INITIAL_STATUS[rec.prefix]}', got '{status}'")
+            if status not in NEW_RECORD_STATUSES:
+                allowed = ", ".join(sorted(NEW_RECORD_STATUSES))
+                errors.append(f"{rec.path}: new records must be one of: {allowed}; got '{status}'")
             continue
         if old.path != rec.path:
             errors.append(f"{rec.path}: record {rec.id} moved from {old.path}; paths are stable")

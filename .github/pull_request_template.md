@@ -2,12 +2,12 @@
 
 <!-- What does this PR change? -->
 
-Refs #<!-- intake issue; use "Refs", not "Closes", until the record reaches its terminal state -->
+Closes #<!-- intake issue -->
 
 ## Type
 
 - [ ] New record (decision / principle)
-- [ ] Status change (link the human decision below)
+- [ ] Status change on an existing record (supersede / deprecate)
 - [ ] Content update / correction
 - [ ] Roadmap update
 - [ ] Tooling (scripts, schemas, workflows)
@@ -16,5 +16,6 @@ Refs #<!-- intake issue; use "Refs", not "Closes", until the record reaches its 
 
 - [ ] `python scripts/validate_records.py --base-ref origin/main` passes locally
 - [ ] Affected teams are listed and requested as reviewers
-- [ ] Status changes document who decided, when and where (Resolution / Approval section)
+- [ ] Before merging: `status` is `accepted` or `rejected`, and `## Approval` says who decided, when and where
+- [ ] `python scripts/generate_indexes.py` run after any status change
 - [ ] Accepted decision rationale is not rewritten; material changes use a new superseding DR

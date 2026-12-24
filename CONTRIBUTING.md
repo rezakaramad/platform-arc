@@ -33,8 +33,8 @@ Platform ARC holds the principles, decisions and annual roadmap of the platform 
 | Decision, Principle | proposed → accepted / rejected; accepted → superseded / deprecated |
 | Roadmap | active annual document → archived snapshot in `roadmaps/YYYY.md` |
 
-- **Merging a record does not accept it.** Only the `status` field counts.
-- Moving to a resolved status requires a status-change PR that fills the `## Approval` section with who decided, when and a link to the discussion (write links as `[#11](url)`, not bare URLs). Run `python scripts/generate_indexes.py` and commit the updated README in the same PR.
+- **Merging the PR is the decision.** Before merging, set `status` to `accepted` or `rejected` and fill in `## Approval` with who decided, when and a link to the discussion (write links as `[#11](url)`, not bare URLs). Run `python scripts/generate_indexes.py` and commit the updated README in the same PR. CI rejects `accepted`/`rejected` without a filled Approval section.
+- A record may be merged as `proposed` only if the decision is deliberately left open; a later PR then sets the final status.
 - Accepted decision rationale is preserved: CI rejects edits to the rationale sections of accepted, superseded or deprecated DRs and principles. Material changes need a new DR with `supersedes`, and the old DR gets `superseded_by` plus status `superseded`, in the same PR. Typo-level fixes can be made in a PR labelled `correction`, which reviewers must approve.
 
 ## How to contribute a record
@@ -42,6 +42,7 @@ Platform ARC holds the principles, decisions and annual roadmap of the platform 
 1. Open an issue with the matching form (New Decision Record, New Principle, Roadmap initiative).
 2. A maintainer applies the `create-record` label (or runs the **Create record** workflow with the issue number). Automation creates a branch such as `decision/0043-secrets-integration`, fills the template from the issue, updates the indexes and opens a **draft** PR. Reruns return the existing PR instead of creating a duplicate.
 3. Complete the record on that branch, then click **Ready for review**. This runs the required checks and requests reviewers; draft PRs opened by automation do not run checks until then.
+4. When reviewers agree, set the final status and `## Approval` in the same PR (see Lifecycle), then reviewers approve the final version and the PR is merged.
 
 To create a record manually instead, branch from `main`, copy the template, replace the `{{...}}` placeholders, run `python scripts/generate_indexes.py`, and validate locally:
 
@@ -53,7 +54,7 @@ python scripts/validate_records.py --base-ref origin/main
 
 In both cases:
 
-- PRs use `Refs #<issue>` (not `Closes`). Keep the issue open while the proposal is active; close it when the record reaches its terminal state.
+- PRs use `Closes #<issue>`, so merging the decided record closes the intake issue. If you merge a record as `proposed`, use `Refs #<issue>` instead.
 - Roadmap proposals edit `ROADMAP.md` directly; they do not create a numbered record.
 
 ## Roadmap lifecycle

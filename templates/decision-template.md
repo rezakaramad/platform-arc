@@ -32,4 +32,4 @@ superseded_by: []
 
 _Pending._
 
-<!-- Filled in by a status-change PR: approvers (name, team), date and link to the discussion. -->
+<!-- Filled in before merging, when status is set to accepted or rejected: approvers (name, team), date and link to the discussion. -->
