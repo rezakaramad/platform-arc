@@ -34,7 +34,7 @@ Platform ARC holds the principles, decisions and annual roadmap of the platform 
 | Roadmap | active annual document → archived snapshot in `roadmaps/YYYY.md` |
 
 - **Merging a record does not accept it.** Only the `status` field counts.
-- Moving to a resolved status requires a status-change PR that fills the `## Approval` section with who decided, when and a link to the discussion.
+- Moving to a resolved status requires a status-change PR that fills the `## Approval` section with who decided, when and a link to the discussion (write links as `[#11](url)`, not bare URLs). Run `python scripts/generate_indexes.py` and commit the updated README in the same PR.
 - Accepted decision rationale is preserved: CI rejects edits to the rationale sections of accepted, superseded or deprecated DRs and principles. Material changes need a new DR with `supersedes`, and the old DR gets `superseded_by` plus status `superseded`, in the same PR. Typo-level fixes can be made in a PR labelled `correction`, which reviewers must approve.
 
 ## How to contribute a record
