@@ -227,12 +227,12 @@ Start with interactive Copilot prompts. Automated AI review or issue-to-PR draft
 
 ## 9. Phase 5 — Roadmap lifecycle automation
 
-- [ ] Keep one annual ROADMAP.md with sections for Container Platform, DevEx, Observability (SRE), cross-team initiatives, dependencies, success measures and annual review.
-- [ ] Schedule `quarterly-review.yml` to open a review issue at the beginning of each quarter; support manual runs and deduplicate by year/quarter.
-- [ ] Collect open RFCs, accepted decisions, tracked initiative status and known dependencies.
-- [ ] Draft a review summary with links to evidence; mark unavailable metrics as unknown, not AI estimates.
+- [x] Keep one annual ROADMAP.md with sections for Container Platform, DevEx, Observability (SRE), cross-team initiatives, dependencies, success measures and annual review.
+- [x] Schedule `quarterly-review.yml` to open a review issue at the beginning of each quarter; support manual runs and deduplicate by year/quarter.
+- [x] Collect open RFCs, accepted decisions, tracked initiative status and known dependencies.
+- [x] Draft a review summary with links to evidence; mark unavailable metrics as unknown, not AI estimates.
 - [ ] Have the three teams review priorities and submit a roadmap update PR.
-- [ ] Implement manual `archive-roadmap.yml`: copy the final current roadmap to `roadmaps/YYYY.md`, prepare the next year's root roadmap and open a draft PR. Never overwrite an existing archive silently.
+- [x] Implement manual `archive-roadmap.yml`: copy the final current roadmap to `roadmaps/YYYY.md`, prepare the next year's root roadmap and open a draft PR. Never overwrite an existing archive silently.
 
 **Exit criteria:** Quarterly review creates one actionable issue; annual rollover preserves the old roadmap and requires human approval.
 

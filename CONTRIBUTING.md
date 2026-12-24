@@ -50,6 +50,11 @@ In both cases:
 - PRs use `Refs #<issue>` (not `Closes`). Keep the issue open while the proposal is active; close it when the record reaches its terminal state.
 - Roadmap proposals edit `ROADMAP.md` directly; they do not create a numbered record.
 
+## Roadmap lifecycle
+
+- On the first day of each quarter, the **Quarterly roadmap review** workflow opens one review issue listing open RFCs, accepted decisions and recent records. Each team reviews its section and opens a roadmap update PR that sets `last_reviewed`. The [review-roadmap prompt](.github/prompts/review-roadmap.prompt.md) can help prepare it.
+- At year end, a maintainer runs **Archive roadmap** with the year. It opens a draft PR that moves `ROADMAP.md` to `roadmaps/YYYY.md` and starts the next year from the template; carry unfinished initiatives over on that branch. Archives are never overwritten or edited.
+
 ## Approval rules
 
 | Change | Required approval |

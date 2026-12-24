@@ -1,0 +1,73 @@
+name: Archive roadmap
+
+# Manual annual rollover: ROADMAP.md -> roadmaps/YYYY.md and a fresh ROADMAP.md for the next year, as a draft PR.
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Year being archived (must match ROADMAP.md, as a safety check)
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: archive-roadmap
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      YEAR: ${{ inputs.year }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Create archive branch and draft PR
+        run: |
+          set -euo pipefail
+          [[ "$YEAR" =~ ^[0-9]{4}$ ]] || { echo "::error::invalid year: $YEAR"; exit 1; }
+          current=$(sed -n 's/^year: *\([0-9]\{4\}\) *$/\1/p' ROADMAP.md | head -n1)
+          if [ "$current" != "$YEAR" ]; then
+            echo "::error::ROADMAP.md is for $current, not $YEAR"
+            exit 1
+          fi
+
+          branch="roadmap/archive-$YEAR"
+          pr=$(gh pr list --state open --head "$branch" --json url --jq '.[0].url // empty')
+          if [ -n "$pr" ]; then
+            echo "Archive PR already open: $pr"
+            exit 0
+          fi
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "::error::branch $branch exists without an open PR; delete it or open a PR from it"
+            exit 1
+          fi
+
+          git switch -c "$branch"
+          python scripts/roadmap.py archive
+          python scripts/generate_indexes.py
+          python scripts/validate_records.py --base-ref "origin/$DEFAULT_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898081+github-actions[bot]@users.noreply.github.com"
+          git add -- ROADMAP.md "roadmaps/$YEAR.md" roadmaps/README.md
+          git commit -m "Archive $YEAR roadmap and start $((YEAR + 1))"
+          git push origin "$branch"
+
+          body=$(printf 'Archives the %s roadmap to `roadmaps/%s.md` and starts the %s roadmap from the template.\n\nCarry over unfinished initiatives into the new ROADMAP.md on this branch, then click **Ready for review**.\n' "$YEAR" "$YEAR" "$((YEAR + 1))")
+          gh pr create --draft --base "$DEFAULT_BRANCH" --head "$branch" --title "Archive $YEAR roadmap" --body "$body"
