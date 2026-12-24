@@ -19,7 +19,8 @@ PROPOSALS = "https://github.com/o/r/discussions/categories/platform-enhancement-
 @pytest.fixture
 def repo(tmp_path):
     for name in ["schemas", "templates", "principles", "decisions", "roadmaps"]:
-        shutil.copytree(ROOT / name, tmp_path / name)
+        # Real records must not leak into tests.
+        shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("[0-9]*.md"))
     shutil.copy(ROOT / "ROADMAP.md", tmp_path / "ROADMAP.md")
     return tmp_path
 
