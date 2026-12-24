@@ -63,7 +63,7 @@ related: {related}
 """
 
 
-def dr(number=43, status="proposed", supersedes="[]", superseded_by="[]", approval="_Pending._"):
+def dr(number=43, status="proposed", supersedes="[]", superseded_by="[]", approval="_Pending._", decision="We use X."):
     return f"""---
 id: DR-{number:04d}
 title: Secrets integration
@@ -80,6 +80,9 @@ superseded_by: {superseded_by}
 
 ## Context
 ## Decision
+
+{decision}
+
 ## Alternatives considered
 ## Consequences
 ## Approval
@@ -270,3 +273,40 @@ def test_archived_roadmap_immutable():
     base = {"ROADMAP.md": ROADMAP, "roadmaps/2026.md": archived}
     head = {"ROADMAP.md": ROADMAP, "roadmaps/2026.md": archived + "\nedited\n"}
     assert_error(run(head, base), "archived roadmaps are immutable")
+
+
+ACCEPTED = {"status": "accepted", "approval": "Approved by @a (devex), 2027-02-01."}
+
+
+def test_accepted_decision_rationale_is_protected():
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**ACCEPTED)}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**ACCEPTED, decision="We use Y.")}
+    assert_error(run(head, base), "'## Decision' of accepted DR-0043 must not change")
+
+
+def test_rationale_correction_allowed_with_override():
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**ACCEPTED)}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**ACCEPTED, decision="We use X (typo fixed).")}
+    assert vr.validate(head, SCHEMAS, base, allow_corrections=True) == []
+
+
+def test_whitespace_and_comment_changes_are_not_rationale_changes():
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**ACCEPTED, decision="We use\nX.")}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(**ACCEPTED, decision="We use X. <!-- note -->")}
+    assert run(head, base) == []
+
+
+def test_proposed_decision_can_be_edited():
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr()}
+    head = {"ROADMAP.md": ROADMAP, "decisions/0043-x.md": dr(decision="We use Y.")}
+    assert run(head, base) == []
+
+
+def test_superseding_keeps_old_rationale():
+    base = {"ROADMAP.md": ROADMAP, "decisions/0043-old.md": dr(43, **ACCEPTED)}
+    head = {
+        "ROADMAP.md": ROADMAP,
+        "decisions/0043-old.md": dr(43, status="superseded", superseded_by="[DR-0050]", approval=ACCEPTED["approval"]),
+        "decisions/0050-new.md": dr(50, supersedes="[DR-0043]", decision="We use Y."),
+    }
+    assert run(head, base) == []

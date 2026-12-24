@@ -1,0 +1,14 @@
+config:
+  # Prose and tables are not wrapped.
+  MD013: false
+  MD024:
+    siblings_only: true
+  # Records keep both a front matter title and a visible H1.
+  MD025:
+    front_matter_title: ""
+  MD041:
+    front_matter_title: ""
+ignores:
+  - ".github/pull_request_template.md"
+  - ".venv/**"
+  - "node_modules/**"

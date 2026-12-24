@@ -28,7 +28,7 @@ Platform ARC holds the principles, RFCs, decisions and annual roadmap of the pla
 
 - **Merging a record does not accept it.** Only the `status` field counts.
 - Moving to a resolved status requires a status-change PR that fills the `## Resolution` (RFC) or `## Approval` (DR/AP) section with who decided, when and a link to the discussion.
-- Accepted decision rationale is preserved. Material changes need a new DR with `supersedes`, and the old DR gets `superseded_by` plus status `superseded`, in the same PR.
+- Accepted decision rationale is preserved: CI rejects edits to the rationale sections of accepted, superseded or deprecated DRs and principles. Material changes need a new DR with `supersedes`, and the old DR gets `superseded_by` plus status `superseded`, in the same PR. Typo-level fixes can be made in a PR labelled `correction`, which reviewers must approve.
 - An accepted RFC may lead to zero or more DRs, each with its own intake issue.
 
 ## How to contribute
@@ -69,3 +69,4 @@ CODEOWNERS requests reviews from all three teams but does not by itself enforce 
 | Team | `team:container-platform`, `team:devex`, `team:site-reliability-engineering-sre`, `team:cross-team` |
 | Status | `status:intake`, `status:draft`, `status:in-review`, `status:resolved` |
 | Automation | `create-record` (maintainers only; removed automatically after the run) |
+| Review | `correction` (allows reviewed fixes to accepted rationale) |

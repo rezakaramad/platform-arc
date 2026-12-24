@@ -2,8 +2,9 @@ name: Validate records
 
 on:
   # ready_for_review: draft PRs opened by GITHUB_TOKEN do not trigger workflows; a human marking them ready does.
+  # labeled/unlabeled: re-run when the 'correction' label changes.
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   merge_group:
   push:
     branches: [main]
@@ -24,6 +25,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: "**/*.md"
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -43,14 +48,20 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           MQ_BASE_SHA: ${{ github.event.merge_group.base_sha }}
           PUSH_BEFORE: ${{ github.event.before }}
+          CORRECTION: ${{ contains(github.event.pull_request.labels.*.name, 'correction') }}
         run: |
+          args=()
           case "$EVENT" in
             pull_request) base="$PR_BASE_SHA" ;;
             merge_group)  base="$MQ_BASE_SHA" ;;
             *)            base="$PUSH_BEFORE" ;;
           esac
+          # Rationale edits are gated on the PR; merge queue and main must not re-block an approved correction.
+          if [ "$EVENT" != pull_request ] || [ "$CORRECTION" = true ]; then
+            args+=(--allow-corrections)
+          fi
           if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
-            python scripts/validate_records.py --base-ref "$base"
+            python scripts/validate_records.py --base-ref "$base" "${args[@]}"
           else
             python scripts/validate_records.py
           fi

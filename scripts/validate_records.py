@@ -67,6 +67,12 @@ RESOLVED_STATUSES = {
 RESOLUTION_SECTION = {"RFC": "Resolution", "DR": "Approval", "AP": "Approval"}
 PENDING = "_Pending._"
 
+PROTECTED_STATUSES = {"accepted", "superseded", "deprecated"}
+PROTECTED_SECTIONS = {
+    "DR": ["Context", "Decision", "Alternatives considered", "Consequences"],
+    "AP": ["Statement", "Rationale", "Implications"],
+}
+
 FILENAME_RE = re.compile(r"^(\d{4,})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 ARCHIVE_RE = re.compile(r"^(\d{4})\.md$")
 FRONT_MATTER_RE = re.compile(r"\A---\n(.*?)\n---\n(.*)\Z", re.S)
@@ -132,6 +138,10 @@ def schema_errors(path: str, meta: dict, schema: dict) -> list[str]:
 
 def section_text(content: str) -> str:
     return COMMENT_RE.sub("", content).strip()
+
+
+def normalized(content: str) -> str:
+    return " ".join(section_text(content).split())
 
 
 def load_records(files: dict[str, str], schemas: dict[str, dict], errors: list[str]) -> list[Record]:
@@ -246,7 +256,12 @@ def check_roadmaps(files: dict[str, str], schema: dict, errors: list[str]) -> No
 
 
 def check_against_base(
-    head: list[Record], base_files: dict[str, str], files: dict[str, str], schemas: dict[str, dict], errors: list[str]
+    head: list[Record],
+    base_files: dict[str, str],
+    files: dict[str, str],
+    schemas: dict[str, dict],
+    errors: list[str],
+    allow_corrections: bool = False,
 ) -> None:
     # Base content is trusted history; its own errors are not reported here.
     base = {rec.id: rec for rec in load_records(base_files, schemas, [])}
@@ -266,12 +281,24 @@ def check_against_base(
         old_status = old.meta["status"]
         if status != old_status and status not in TRANSITIONS[rec.prefix].get(old_status, set()):
             errors.append(f"{rec.path}: status transition '{old_status}' -> '{status}' is not allowed")
+        if old_status in PROTECTED_STATUSES and not allow_corrections:
+            for section in PROTECTED_SECTIONS.get(rec.prefix, []):
+                if normalized(old.sections.get(section, "")) != normalized(rec.sections.get(section, "")):
+                    errors.append(
+                        f"{rec.path}: '## {section}' of {old_status} {rec.id} must not change; "
+                        "supersede it with a new record, or label the PR 'correction' for a reviewed fix"
+                    )
     for path, text in sorted(base_files.items()):
         if path.startswith("roadmaps/") and files.get(path) != text:
             errors.append(f"{path}: archived roadmaps are immutable")
 
 
-def validate(files: dict[str, str], schemas: dict[str, dict], base_files: dict[str, str] | None = None) -> list[str]:
+def validate(
+    files: dict[str, str],
+    schemas: dict[str, dict],
+    base_files: dict[str, str] | None = None,
+    allow_corrections: bool = False,
+) -> list[str]:
     errors: list[str] = []
     files = {p: t for p, t in files.items() if is_tracked(p)}
     records = load_records(files, schemas, errors)
@@ -279,7 +306,7 @@ def validate(files: dict[str, str], schemas: dict[str, dict], base_files: dict[s
     check_roadmaps(files, schemas["roadmap"], errors)
     if base_files is not None:
         base_files = {p: t for p, t in base_files.items() if is_tracked(p)}
-        check_against_base(records, base_files, files, schemas, errors)
+        check_against_base(records, base_files, files, schemas, errors, allow_corrections)
     return errors
 
 
@@ -307,11 +334,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="repository root")
     parser.add_argument("--base-ref", help="git ref to compare against for lifecycle checks, e.g. origin/main")
+    parser.add_argument(
+        "--allow-corrections", action="store_true", help="allow edits to the rationale of accepted records"
+    )
     args = parser.parse_args(argv)
 
     schemas = load_schemas(args.root)
     base = read_git_ref(args.root, args.base_ref) if args.base_ref else None
-    errors = validate(read_worktree(args.root), schemas, base)
+    errors = validate(read_worktree(args.root), schemas, base, args.allow_corrections)
     for err in errors:
         print(f"ERROR: {err}", file=sys.stderr)
     if errors:

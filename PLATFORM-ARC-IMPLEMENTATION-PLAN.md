@@ -181,12 +181,12 @@ Prefer a narrowly scoped GitHub App installation token for automated branch/PR c
 
 Run on PRs and relevant merge-queue events if enabled. Use read-only permissions. Validate:
 
-- [ ] Markdown syntax and YAML front matter against schemas.
-- [ ] Required sections, allowed statuses, team names and ID/path consistency.
-- [ ] Unique IDs and source issues; valid local references and supersession links.
-- [ ] Allowed status transitions and preservation of accepted decision rationale.
-- [ ] Generated indexes are up to date.
-- [ ] Unit tests for invalid input, duplicate IDs, missing links and lifecycle changes.
+- [x] Markdown syntax and YAML front matter against schemas.
+- [x] Required sections, allowed statuses, team names and ID/path consistency.
+- [x] Unique IDs and source issues; valid local references and supersession links.
+- [x] Allowed status transitions and preservation of accepted decision rationale.
+- [x] Generated indexes are up to date.
+- [x] Unit tests for invalid input, duplicate IDs, missing links and lifecycle changes.
 
 Keep required checks deterministic. AI review must not be a required correctness gate.
 
